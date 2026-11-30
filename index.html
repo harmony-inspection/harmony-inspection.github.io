@@ -9,7 +9,7 @@
   html,body{height:100%}
   body{font-family:"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;font-size:14px;color:#191919;background:#c3d5ea;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
   button,input,select,textarea{font-family:inherit;font-size:inherit}
-  .screen{width:100%;max-width:480px;height:100dvh;display:flex;flex-direction:column;background:#dde9f7}
+  .screen{width:100%;max-width:480px;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#dde9f7}
   [hidden]{display:none !important}
 
   /* ===== 상단 ===== */
@@ -42,7 +42,7 @@
   .bub .btn-link{display:block;text-align:center;margin-top:8px;padding:9px;border-radius:8px;background:#0c43b7;color:#fff;text-decoration:none;font-weight:700;font-size:13px}
 
   /* 일정 입력 카드 */
-  .card{background:#fff;border-radius:12px;border-top-left-radius:3px;width:260px;overflow:hidden}
+  .card{background:#fff;border-radius:12px;border-top-left-radius:3px;width:260px;max-width:100%;overflow:hidden}
   .card .card-h{background:#0c43b7;color:#fff;padding:10px 12px;font-weight:700}
   .card form{padding:12px;display:flex;flex-direction:column;gap:9px}
   .card label{font-size:12px;color:#5a6470;display:flex;flex-direction:column;gap:4px}
@@ -55,6 +55,7 @@
   .quick{flex-shrink:0;display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;background:#dde9f7}
   .quick::-webkit-scrollbar{display:none}
   .quick button{flex-shrink:0;border:1px solid #c3d5ee;color:#0c43b7;background:#fff;border-radius:16px;padding:7px 11px;touch-action:manipulation;cursor:pointer;font-size:13px}
+  .quick button.toggle{background:#eef4fd;font-weight:700}
   .quick button.main{background:#1a5fd0;border-color:#1a5fd0;color:#fff;font-weight:700}
   .inputbar{flex-shrink:0;display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#fff}
   .inputbar textarea{flex:1;resize:none;border:0;outline:0;padding:9px 4px;max-height:90px;line-height:1.4;background:transparent}
@@ -262,10 +263,18 @@ function meSay(str){
 
 function botDelay(fn){ setTimeout(fn, 350); }
 
-function setQuick(items){
+/* 버튼 메뉴: 평소엔 한 줄(주요 버튼 + 메뉴 열기)만 보여 대화 공간을 넓게 쓰고, 누르면 전체가 펼쳐진다 */
+let quickItems = [], quickOpen = false;
+function setQuick(items){ quickItems = items; quickOpen = false; drawQuick(); }
+function drawQuick(){
   const q=$("quick"); q.innerHTML="";
-  items.forEach(([label,fn,main])=>{ const b=document.createElement("button"); b.type="button"; b.textContent=label; if(main) b.className="main"; b.addEventListener("pointerdown", e=>e.preventDefault()); b.onclick=fn; q.appendChild(b); });
-  q.hidden = !items.length;
+  const add=(label,fn,cls)=>{ const b=document.createElement("button"); b.type="button"; b.textContent=label; if(cls) b.className=cls;
+    b.addEventListener("pointerdown", e=>e.preventDefault()); b.onclick=fn; q.appendChild(b); };
+  const many = quickItems.length > 2;
+  const shown = (!many || quickOpen) ? quickItems : quickItems.filter(x=>x[2]);
+  shown.forEach(([label,fn,main])=>add(label, ()=>{ if(quickOpen){ quickOpen=false; drawQuick(); } fn(); }, main?"main":""));
+  if(many) add(quickOpen ? "접기 ▴" : "전체 메뉴 ▾", ()=>{ quickOpen=!quickOpen; drawQuick(); scrollDown(); }, "toggle");
+  q.hidden = !quickItems.length;
 }
 
 function mainQuick(){
@@ -308,7 +317,7 @@ function handleSend(){
     if(!c){ botDelay(()=>botSay("차량번호 형식을 확인해 주세요.\n예: 12가3456 또는 123가4567")); return; }
     car=c;
     Store.add({car, type:"상담시작", content:"차량번호 입력"});
-    text.placeholder="궁금한 내용을 입력하거나 아래 버튼을 눌러 주세요";
+    text.placeholder="궁금한 내용을 입력해 주세요";
     botDelay(()=>{
       botSay(`<b>${esc(car)}</b> 차량으로 상담을 시작합니다.
 검사소 예약을 마치셨다면 <b>'검사 일정 알리기'</b>로 검사소와 날짜를 보내 주세요. 담당자가 확인하면 별도 연락 없이 처리됩니다.`);
