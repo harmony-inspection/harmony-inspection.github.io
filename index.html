@@ -152,7 +152,7 @@
 /* ======================================================================
    [수정 안내]
    - CONFIG : 회사 정보·관리자 비밀번호(데모)
-   - TOPICS : 안내 메뉴와 답변 문구, 자유 입력 시 알아들을 낱말(keys)
+   - 안내 메뉴·답변 문구는 구글 시트 '안내문구' 탭에서 고친다. (DEFAULT_TOPICS는 시트를 못 읽을 때 쓰는 예비 문구)
    - Store  : 상담 기록을 구글 시트(검사 상담 기록)로 보낸다. 관리는 시트에서 한다.
    ====================================================================== */
 const CONFIG = {
@@ -160,31 +160,49 @@ const CONFIG = {
   teamName: "하모니렌트카 검사지원팀",
   phone: "[대표번호 입력]",
   hours: "[상담시간 입력]",
-  endpoint: ""                // 구글 시트 Apps Script '웹 앱 URL'을 여기에 붙여 넣는다
+  endpoint: "https://script.google.com/macros/s/AKfycby9RCWOFzBd3dw35CfF9TY3R0luWslyPVvYKpmOfSK3aZUWxbIu6VrmrbAciQ9aL4vU/exec"                // 구글 시트 Apps Script '웹 앱 URL'을 여기에 붙여 넣는다
 };
 const AVATAR = "data:image/jpeg;base64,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";
 
-const TOPICS = {
-  period: { label:"검사 기간", keys:["기간","언제","만료","유효"],
-    text:`<span class="hl">유효기간 만료일 전 90일 ~ 만료일 후 31일</span>이 기간 안에 합격하면 만료일에 검사를 받은 것으로 인정되어, 일찍 받으셔도 불이익이 없습니다.` },
-  reserve:{ label:"공단 예약 방법", keys:["예약","공단","사이버","검사소","어디"],
-    text:`한국교통안전공단(TS) 검사소 예약 방법입니다.
+/* 안내 문구: 구글 시트 '안내문구' 탭에서 불러온다. 불러오지 못하면 아래 기본 문구를 쓴다.
+   문구 표기법  **굵게**   [[강조 상자]]   ※로 시작하는 줄은 작은 안내 글씨 */
+const DEFAULT_TOPICS = [
+  { label:"검사 기간", keys:["기간","언제","만료","유효"],
+    text:"[[유효기간 만료일 전 90일 ~ 만료일 후 31일]]\n이 기간 안에 합격하면 만료일에 검사를 받은 것으로 인정되어, 일찍 받으셔도 불이익이 없습니다." },
+  { label:"공단 예약 방법", keys:["예약","공단","사이버","검사소","어디"],
+    text:"한국교통안전공단(TS) 검사소 예약 방법입니다.\n\n**인터넷** TS 사이버검사소 → 검사 예약 → 차량번호 입력 → 검사소·날짜 선택 → 결제\n**앱** TS 한국교통안전공단 앱에서 같은 순서로 예약\n**전화** 1577-0990\n※ 예약하신 뒤 아래 '검사 일정 알리기'로 검사소와 날짜를 보내 주시면 담당자가 확인합니다.",
+    linkName:"사이버검사소 바로가기", linkUrl:"https://www.cyberts.kr" },
+  { label:"검사비 환불", keys:["환불","검사비","비용","취소","돈"],
+    text:"[[결제하신 자동차 검사비는 환불되지 않습니다.]]\n예약 후 일정 변경이 필요하시면 검사소 예약을 먼저 변경해 주시기 바랍니다." },
+  { label:"과태료", keys:["과태료","늦","지나","벌금"],
+    text:"검사 기간(만료일 후 31일)을 넘기면 자동차관리법에 따라 과태료가 부과됩니다.\n\n· 30일 이내: 4만 원\n· 31일째부터: 3일 초과 시마다 2만 원 추가\n· 최대: 60만 원" },
+  { label:"부적합·재검사", keys:["부적합","불합격","재검사","탈락"],
+    text:"[[해당 항목을 정비한 뒤 기한 안에 재검사를 받으셔야 합니다.]]\n재검사 기한은 검사소에서 받은 결과 안내서에서 확인해 주세요. 정비가 필요하면 아래 '담당자 연결'을 눌러 주세요." }
+];
+let TOPICS = {};
+function setTopics(list){ TOPICS = {}; list.forEach((x,i)=>{ if(x && x.label && x.text) TOPICS["t"+i] = x; }); }
+setTopics(DEFAULT_TOPICS);
 
-<b>인터넷</b> TS 사이버검사소 → 검사 예약 → 차량번호 입력 → 검사소·날짜 선택 → 결제
-<b>앱</b> TS 한국교통안전공단 앱에서 같은 순서로 예약
-<b>전화</b> 1577-0990
-<span class="sm">예약하신 뒤 아래 '검사 일정 알리기'로 검사소와 날짜를 보내 주시면 담당자가 확인합니다.</span><a class="btn-link" href="https://www.cyberts.kr" target="_blank" rel="noopener">사이버검사소 바로가기</a>` },
-  refund: { label:"검사비 환불", keys:["환불","검사비","비용","취소","돈"],
-    text:`<span class="hl">결제하신 자동차 검사비는 환불되지 않습니다.</span>예약 후 일정 변경이 필요하시면 검사소 예약을 먼저 변경해 주시기 바랍니다.` },
-  fine:   { label:"과태료", keys:["과태료","늦","지나","벌금"],
-    text:`검사 기간(만료일 후 31일)을 넘기면 자동차관리법에 따라 과태료가 부과됩니다.
+async function loadTopics(){
+  if(!CONFIG.endpoint) return;
+  try{
+    const r = await fetch(CONFIG.endpoint + "?action=topics", { cache:"no-store" });
+    const j = await r.json();
+    if(j && j.ok && Array.isArray(j.topics) && j.topics.length) setTopics(j.topics);
+  }catch(e){ console.warn("안내 문구를 불러오지 못해 기본 문구를 씁니다.", e); }
+}
 
-· 30일 이내: 4만 원
-· 31일째부터: 3일 초과 시마다 2만 원 추가
-· 최대: 60만 원` },
-  fail:   { label:"부적합·재검사", keys:["부적합","불합격","재검사","탈락"],
-    text:`<span class="hl">해당 항목을 정비한 뒤 기한 안에 재검사를 받으셔야 합니다.</span>재검사 기한은 검사소에서 받은 결과 안내서에서 확인해 주세요. 정비가 필요하면 아래 '담당자 연결'을 눌러 주세요.` }
-};
+/* 시트 문구 → 화면 표시 (HTML은 모두 글자로 바꾼 뒤 정해진 표기만 적용) */
+function renderTopic(tp){
+  let h = esc(tp.text).replace(/\r/g,"");
+  h = h.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  h = h.replace(/\[\[(.+?)\]\]\n?/g, '<span class="hl">$1</span>');
+  h = h.replace(/\n?(※[^\n]*)/g, '<span class="sm">$1</span>');
+  const url = String(tp.linkUrl||"");
+  if(tp.linkName && /^(https:\/\/|tel:)/.test(url))
+    h += `<a class="btn-link" href="${esc(url)}"${url.startsWith("http")?' target="_blank" rel="noopener"':""}>${esc(tp.linkName)}</a>`;
+  return h;
+}
 
 /* ---------------------- 저장소: 구글 시트로 전송 ---------------------- */
 const Store = {
@@ -301,7 +319,7 @@ function handleSend(){
 
   // 자유 입력: 낱말로 안내 찾기, 없으면 문의 접수
   const hit = Object.entries(TOPICS).find(([k,t])=>t.keys.some(w=>v.includes(w)));
-  if(hit){ Store.add({car, type:"문의", content:v, autoAnswered:hit[1].label}); botDelay(()=>{ botSay(hit[1].text); botSay("추가로 확인이 필요하시면 내용을 남겨 주세요. 담당자가 확인합니다."); }); }
+  if(hit){ Store.add({car, type:"문의", content:v, autoAnswered:hit[1].label}); botDelay(()=>{ botSay(renderTopic(hit[1])); botSay("추가로 확인이 필요하시면 내용을 남겨 주세요. 담당자가 확인합니다."); }); }
   else { Store.add({car, type:"문의", content:v}); botDelay(()=>botSay(`문의 내용이 담당자에게 전달되었습니다.
 확인 후 안내드리겠습니다.`)); }
 }
@@ -309,7 +327,7 @@ function handleSend(){
 function showTopic(k, fromBtn){
   if(fromBtn) meSay(TOPICS[k].label);
   Store.add({car, type:"안내조회", content:TOPICS[k].label});
-  botDelay(()=>botSay(TOPICS[k].text));
+  botDelay(()=>botSay(renderTopic(TOPICS[k])));
 }
 
 function contact(){
@@ -362,6 +380,7 @@ sendBtn.onclick=handleSend;
 
 
 start();
+loadTopics();
 </script>
 </body>
 </html>
