@@ -79,7 +79,7 @@
   .ch .at{font-size:12.5px;color:var(--mute)}
   .ch .btn{height:30px;font-size:12.5px}
   .evs{padding:2px 16px}
-  .ev{display:grid;grid-template-columns:74px 1fr 120px 84px;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #f0f3f7}
+  .ev{display:grid;grid-template-columns:74px 1fr 110px 128px;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #f0f3f7}
   .ev:last-child{border-bottom:0}
   .ev .tag{justify-self:start}
   .ev .c{line-height:1.55;word-break:break-all;font-size:14px}
@@ -89,6 +89,9 @@
   .ev .t small{display:block;color:var(--mute);font-size:11.5px}
   .ev .act{text-align:right}
   .ev .act .btn{height:30px;font-size:12.5px;padding:0 10px}
+  .ev .act{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+  .xdel{border:0;background:none;color:var(--mute);font-size:12px;padding:4px;cursor:pointer}
+  .xdel:hover{color:#c92a2a;text-decoration:underline}
   .ev.done .c{color:var(--sub)}
   .more{display:block;width:100%;border:0;border-top:1px solid #eef2f7;background:#fafbfd;color:var(--brand2);font-size:12.5px;font-weight:600;padding:9px 0}
   .more:hover{background:#f3f7fd}
@@ -277,7 +280,7 @@
   <div class="pg on" id="pg-consult">
     <div class="kpis" id="kpis"></div>
     <div class="tools">
-      <div class="seg" id="seg"><button data-v="todo" class="on">미확인</button><button data-v="all">전체</button></div>
+      <div class="seg" id="seg"><button data-v="todo" class="on">진행 중</button><button data-v="past">과거 상담</button></div>
       <select class="fsel" id="mf"><option value="">매니저 전체</option></select>
       <div class="search"><input type="search" id="q" placeholder="차량번호·내용 검색"></div>
       <label class="chk"><input type="checkbox" id="showView"> 안내 조회 기록도 보기</label>
@@ -349,7 +352,7 @@ function store(k, v){ try { if (v == null) localStorage.removeItem(k); else loca
 function read(k){ try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
 /* 서버 호출: 구글 시트와 연결된 Apps Script 주소로 직접 요청한다 (어느 주소에서 열어도 같게 동작) */
 var API_URL = "https://script.google.com/macros/s/AKfycby9RCWOFzBd3dw35CfF9TY3R0luWslyPVvYKpmOfSK3aZUWxbIu6VrmrbAciQ9aL4vU/exec";
-var API_FUNCS = ["adminLogin","getAdminData","markDone","getSettings","saveSettings","uploadImage","uploadVideo"];
+var API_FUNCS = ["adminLogin","getAdminData","markDone","getSettings","saveSettings","uploadImage","uploadVideo","deleteRows"];
 function run(){
   var ok = function(){}, fail = function(){};
   var o = { withSuccessHandler: function(f){ ok = f; return o; }, withFailureHandler: function(f){ fail = f; return o; } };
@@ -443,6 +446,7 @@ function render(){
   var mf = $("mf").value;
   list = list.filter(function(c){
     if (VIEW === "todo" && !c.todo) return false;
+    if (VIEW === "past" && c.todo) return false;                 // 모두 확인한 차량은 과거 상담으로
     if (TYPEF && !c.todoRows.some(function(r){ return r.type === TYPEF; })) return false;
     if (mf === "__me" ? c.who !== ME : mf && c.who !== mf) return false;
     if (q && (c.car + c.who + c.rows.map(function(r){ return r.content; }).join("")).replace(/\s/g,"").indexOf(q) < 0) return false;
@@ -451,8 +455,8 @@ function render(){
 
   var box = $("list"); box.innerHTML = "";
   if (!list.length) {
-    var d = el("div","empty"); d.appendChild(el("b",null, VIEW === "todo" ? "확인할 상담이 없습니다" : "상담 기록이 없습니다"));
-    d.appendChild(document.createTextNode(VIEW === "todo" ? "새로 들어온 검사일정·문의가 여기에 표시됩니다." : "검색 조건을 바꿔 보세요."));
+    var d = el("div","empty"); d.appendChild(el("b",null, VIEW === "todo" ? "확인할 상담이 없습니다" : VIEW === "past" ? "과거 상담이 없습니다" : "상담 기록이 없습니다"));
+    d.appendChild(document.createTextNode(VIEW === "todo" ? "새로 들어온 검사일정·문의가 여기에 표시됩니다." : VIEW === "past" ? "모두 확인한 상담이 여기로 옮겨집니다." : "검색 조건을 바꿔 보세요."));
     box.appendChild(d); return;
   }
 
@@ -475,6 +479,9 @@ function render(){
       all.onclick = function(){ all.disabled = true; markMany(c.todoRows); };
       h.appendChild(all);
     }
+    var dl = el("button","btn del","삭제"); dl.title = "이 차량의 상담 기록 삭제";
+    dl.onclick = function(){ delRows(c.rows, c.car + " 차량의 상담 기록 " + c.rows.length + "건(안내 조회 포함)", dl); };
+    h.appendChild(dl);
     card.appendChild(h);
 
     var evs = c.rows.filter(function(x){ return showView || (x.type !== "안내조회" && x.type !== "상담시작"); });
@@ -493,7 +500,7 @@ function render(){
     }
     box.appendChild(card);
   });
-  if (!ALLDAYS && VIEW === "all") {
+  if (!ALLDAYS && VIEW !== "todo") {
     var more = el("button","btn","60일보다 이전 기록도 불러오기"); more.style.cssText = "align-self:center;margin-top:6px";
     more.onclick = function(){ ALLDAYS = true; more.disabled = true; more.textContent = "불러오는 중…"; load(); };
     box.appendChild(more);
@@ -517,13 +524,26 @@ function evRow(x){
   ev.appendChild(cc);
   var t = el("div","t", fmt(x.at)); if (ago(x.at) !== fmt(x.at)) t.appendChild(el("small",null, ago(x.at))); ev.appendChild(t);
   var act = el("div","act");
+  var xd = el("button","xdel","삭제"); xd.title = "이 기록만 삭제"; xd.onclick = function(){ delRows([x], x.car + " · " + x.type + " 기록 1건", xd); };
   if (x.status === "미확인" || x.status === "확인완료") {
     var b = el("button", "btn " + (x.status === "미확인" ? "go" : "ghost"), x.status === "미확인" ? "확인" : "되돌리기");
     b.onclick = function(){ b.disabled = true; markMany([x], null, x.status === "미확인"); };
     act.appendChild(b);
   }
+  act.appendChild(xd);
   ev.appendChild(act);
   return ev;
+}
+/* 기록 삭제: 되돌릴 수 없으므로 반드시 확인을 받는다 */
+function delRows(rows, label, btn){
+  if (!confirm(label + "을 삭제합니다.\n삭제하면 되돌릴 수 없습니다. 계속할까요?")) return;
+  btn.disabled = true;
+  run().withSuccessHandler(function(res){
+      toast("삭제했습니다 (" + res.deleted + "건)" + (res.skipped ? " · 바뀐 기록 " + res.skipped + "건은 건너뜀" : ""));
+      load();
+    })
+    .withFailureHandler(function(e){ btn.disabled = false; if (!authFail(e)) toast("삭제하지 못했습니다: " + e.message); })
+    .deleteRows(PW, rows.map(function(r){ return { row: r.row, car: r.car, at: r.at }; }));
 }
 function dayLabel(ms){
   var d = new Date(ms); d.setHours(0,0,0,0); var t = new Date(); t.setHours(0,0,0,0);
@@ -554,7 +574,7 @@ function markMany(rows, after, done){
 }
 
 function setSeg(){ [].forEach.call($("seg").children, function(b){ b.classList.toggle("on", b.dataset.v === VIEW); }); }
-$("seg").onclick = function(e){ if (!e.target.dataset.v) return; VIEW = e.target.dataset.v; if (VIEW === "all") TYPEF = ""; setSeg(); render(); };
+$("seg").onclick = function(e){ if (!e.target.dataset.v) return; VIEW = e.target.dataset.v; if (VIEW !== "todo") TYPEF = ""; setSeg(); render(); };
 $("q").oninput = render;
 $("showView").onchange = render;
 $("mf").onchange = render;
