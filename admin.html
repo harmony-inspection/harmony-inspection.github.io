@@ -356,10 +356,13 @@ function run(){
   API_FUNCS.forEach(function(name){
     o[name] = function(){
       var args = [].slice.call(arguments);
-      fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ api: name, args: args }) })
+      var ctl = window.AbortController ? new AbortController() : null;
+      var limit = /^upload/.test(name) ? 180000 : 30000;            // 응답이 없으면 기다리지 않고 알린다
+      var timer = setTimeout(function(){ if (ctl) ctl.abort(); }, limit);
+      fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ api: name, args: args }), signal: ctl ? ctl.signal : undefined })
         .then(function(r){ return r.json(); })
-        .then(function(j){ if (j && j.ok) ok(j.result); else fail(new Error((j && j.error) || "요청 실패")); })
-        .catch(function(){ fail(new Error("인터넷 연결을 확인해 주세요")); });
+        .then(function(j){ clearTimeout(timer); if (j && j.ok) ok(j.result); else fail(new Error((j && j.error) || "요청 실패")); })
+        .catch(function(e){ clearTimeout(timer); fail(new Error(e && e.name === "AbortError" ? "서버 응답이 늦습니다. 잠시 뒤 다시 눌러 주세요" : "서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요")); });
     };
   });
   return o;
@@ -375,9 +378,9 @@ function showLogin(msg){ $("login").style.display = "flex"; $("lgErr").textConte
 function doLogin(){
   var pw = $("lgPw").value, name = $("lgName").value.trim();
   if (!name || !pw) { $("lgErr").textContent = "이름과 비밀번호를 입력해 주세요."; return; }
-  $("lgBtn").disabled = true; $("lgErr").textContent = "";
-  run().withSuccessHandler(function(n){ PW = pw; ME = n || name; name = ME; store("hm_pw", pw); store("hm_name", name); $("lgBtn").disabled = false; $("login").style.display = "none"; start(); })
-    .withFailureHandler(function(e){ $("lgBtn").disabled = false; var m = (e.message || "").replace(/^Error:\s*/, ""); $("lgErr").textContent = /권한 없음/.test(m) ? "비밀번호가 맞지 않습니다." : m; })
+  $("lgBtn").disabled = true; $("lgErr").textContent = ""; $("lgBtn").textContent = "확인 중…";
+  run().withSuccessHandler(function(n){ PW = pw; ME = n || name; name = ME; store("hm_pw", pw); store("hm_name", name); $("lgBtn").disabled = false; $("lgBtn").textContent = "들어가기"; $("login").style.display = "none"; start(); })
+    .withFailureHandler(function(e){ $("lgBtn").disabled = false; $("lgBtn").textContent = "들어가기"; var m = (e.message || "").replace(/^Error:\s*/, ""); $("lgErr").textContent = /권한 없음/.test(m) ? "비밀번호가 맞지 않습니다." : m; })
     .adminLogin(pw, name);
 }
 function logout(){ store("hm_pw", null); PW = ""; $("lgPw").value = ""; showLogin(""); }
@@ -879,6 +882,8 @@ function drawPeople(){
 function addPerson(){ SET.people.push(["","","","","매니저","Y"]); mark("people"); drawPeople(); }
 
 /* ---------- 시작 ---------- */
+// 서버 깨우기: 구글 서버는 한동안 안 쓰면 첫 응답이 느리므로, 화면이 열리자마자 미리 한 번 부른다
+try { fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: '{"api":"ping"}' }).catch(function(){}); } catch (e) {}
 PW = read("hm_pw"); ME = read("hm_name");
 if (PW && ME) { $("login").style.display = "none"; start(); } else { showLogin(""); }
 </script>
