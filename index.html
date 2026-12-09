@@ -64,6 +64,15 @@
   .bub .vid em{position:absolute;left:10px;bottom:8px;color:#fff;font-style:normal;font-size:12px;opacity:.9}
   .bub iframe.vplay{display:block;width:100%;aspect-ratio:16/9;margin-top:8px;border:0;border-radius:8px;background:#000}
   .bub .btn-link{display:block;text-align:center;margin-top:8px;padding:9px;border-radius:8px;background:#0c43b7;color:#fff;text-decoration:none;font-weight:700;font-size:13px}
+  .typing-line{display:flex;gap:8px;margin-top:10px}
+  .typing-line .pf{width:38px;height:38px;border-radius:15px;object-fit:cover;background:#fff;flex-shrink:0}
+  .typing-wrap{min-width:0}
+  .typing-wrap .name{font-size:12px;color:#3d4650;margin:0 0 4px 2px}
+  .typing-dots{display:inline-flex;align-items:center;gap:4px;background:#fff;padding:11px 14px;border-radius:12px;border-top-left-radius:3px}
+  .typing-dots span{width:6px;height:6px;border-radius:50%;background:#9aa3ad;animation:tdot 1.2s infinite ease-in-out}
+  .typing-dots span:nth-child(2){animation-delay:.2s}
+  .typing-dots span:nth-child(3){animation-delay:.4s}
+  @keyframes tdot{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}
 
   /* 일정 입력 카드 */
   .card{background:#fff;border-radius:12px;border-top-left-radius:3px;width:260px;max-width:100%;overflow:hidden}
@@ -275,6 +284,7 @@ function addDate(){
 }
 
 function botSay(html, extraNode){
+  hideTyping();
   let body;
   if (lastSide === "bot"){ body = chat.lastElementChild.querySelector(".bot-body"); }
   else {
@@ -298,7 +308,18 @@ function meSay(str){
   m.append(t,b); chat.appendChild(m); lastSide="me"; scrollDown();
 }
 
-function botDelay(fn){ setTimeout(fn, 350); }
+function showTyping(){
+  if ($("typingLine")) return;
+  const line = document.createElement("div"); line.className="typing-line"; line.id="typingLine";
+  line.innerHTML = `<img class="pf" src="${AVATAR}" alt=""><div class="typing-wrap"><div class="name">${CONFIG.botName}</div><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+  chat.appendChild(line); lastSide=null; scrollDown();
+}
+function hideTyping(){ const t=$("typingLine"); if(t) t.remove(); }
+
+function botDelay(fn){
+  showTyping();
+  setTimeout(()=>{ hideTyping(); fn(); }, 700);
+}
 
 /* 버튼 메뉴: 평소엔 한 줄(주요 버튼 + 메뉴 열기)만 보여 대화 공간을 넓게 쓰고, 누르면 전체가 펼쳐진다 */
 let quickItems = [], quickOpen = false;
