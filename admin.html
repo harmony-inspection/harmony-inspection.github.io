@@ -262,8 +262,8 @@
     <div class="mark">H</div>
     <h2>검사 상담 관리</h2>
     <p>하모니렌트카 검사지원팀 관리자 화면입니다.<br>이름과 본인 비밀번호를 입력해 주세요.</p>
-    <div class="f"><label for="lgName">이름 <span class="hint">· 관리자설정에 등록된 이름</span></label><input id="lgName" placeholder="예: 홍길동"></div>
-    <div class="f"><label for="lgPw">비밀번호</label><input id="lgPw" type="password"></div>
+    <div class="f"><label for="lgName">이름 <span class="hint">· 관리자설정에 등록된 이름</span></label><input id="lgName" name="hmAdminName" autocomplete="off" placeholder="예: 홍길동"></div>
+    <div class="f"><label for="lgPw">비밀번호</label><input id="lgPw" name="hmAdminPw" type="password" autocomplete="new-password"></div>
     <label class="keep"><input type="checkbox" id="lgKeep"> 이 기기에서 로그인 유지 (공용 PC에서는 선택하지 마세요)</label>
     <button class="btn pri" id="lgBtn" onclick="doLogin()">들어가기</button>
     <div class="err" id="lgErr" role="alert"></div>
