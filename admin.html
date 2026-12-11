@@ -56,7 +56,8 @@
   .kpi .v small{font-size:14px;font-weight:600;color:var(--sub);margin-left:2px}
   .kpi.sch .v{color:var(--brand2)} .kpi.ask .v{color:var(--warn)}
 
-  .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  .tools{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-bottom:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .tools .optrow{flex:0 0 100%;display:flex;gap:18px;flex-wrap:wrap;padding-top:9px;margin-top:1px;border-top:1px dashed var(--line)}
   .seg{display:inline-flex;background:#e9eef5;border-radius:9px;padding:3px}
   .seg button{border:0;background:none;border-radius:7px;padding:7px 14px;color:var(--sub);font-weight:600}
   .seg button.on{background:#fff;color:var(--brand);box-shadow:0 1px 2px rgba(0,0,0,.08)}
@@ -298,8 +299,10 @@
       <div class="seg" id="seg"><button data-v="todo" class="on">진행 중</button><button data-v="past">과거 상담</button></div>
       <select class="fsel" id="mf"><option value="">매니저 전체</option></select>
       <div class="search"><input type="search" id="q" placeholder="차량번호·내용 검색" aria-label="차량번호 또는 내용 검색"></div>
-      <label class="chk"><input type="checkbox" id="showView"> 안내 조회 기록도 보기</label>
-      <label class="chk"><input type="checkbox" id="showUnmatched"> 자동 답변 안 된 문의만 보기</label>
+      <div class="optrow">
+        <label class="chk"><input type="checkbox" id="showView"> 안내 조회 기록도 보기</label>
+        <label class="chk"><input type="checkbox" id="showUnmatched"> 자동 답변 안 된 문의만 보기</label>
+      </div>
     </div>
     <div class="list" id="list"><div class="loading">불러오는 중...</div></div>
   </div>
